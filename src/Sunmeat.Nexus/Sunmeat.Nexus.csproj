@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(NexusFrameworks)</TargetFrameworks>
+    <Version>1.0.0</Version>
+    <PackageId>Sunmeat.Nexus</PackageId>
+    <Authors>Олександр Загоруйко</Authors>
+    <Copyright>Copyright © 2026 Oleksandr Zahoruiko (sunmeat.dev)</Copyright>
+    <PackageReleaseNotes>Initial Sunmeat.Nexus package.</PackageReleaseNotes>
+    <Company>sunmeat.dev</Company>
+    <Description>Connect anything. Simplify everything. Fluent HTTP, REST requests, file transfers, and streaming for .NET.</Description>
+    <PackageTags>http;httpclient;rest;networking;fluent;file-transfer;streaming;dotnet</PackageTags>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://sunmeat.dev/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/sunmeat/nexus</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>nexus.png</PackageIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../README.md;../../README.uk.md;../../docs/nexus.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

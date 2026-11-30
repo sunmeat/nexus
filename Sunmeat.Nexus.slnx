@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/Sunmeat.Nexus/Sunmeat.Nexus.csproj" />
+  <Project Path="tests/Nexus.Tests/Nexus.Tests.csproj" />
+  <Project Path="examples/LocalApi/LocalApi.csproj" />
+  <Project Path="examples/QuickStart/QuickStart.csproj" />
+  <Project Path="benchmarks/Nexus.Benchmarks/Nexus.Benchmarks.csproj" />
+</Solution>
