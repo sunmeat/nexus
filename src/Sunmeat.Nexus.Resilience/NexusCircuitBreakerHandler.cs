@@ -66,7 +66,8 @@ public sealed class NexusCircuitBreakerHandler : DelegatingHandler
                 {
                     // An outage observer cannot change the HTTP result.
                 }
-            } : null
+            }
+            : null
         }).Build();
     }
 
