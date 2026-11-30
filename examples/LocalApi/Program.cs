@@ -16,10 +16,12 @@ builder.Services.AddScoped(services =>
     new NexusClient(services.GetRequiredService<IHttpClientFactory>().CreateClient("NexusDemo"), disposeHttpClient: true));
 var app = builder.Build();
 
-app.MapGet("/users", () => new[] { new User("Olena"), new User("Taras") });
+app.MapGet("/users", (bool? active) =>
+    new[] { new User("Olena", true), new User("Taras", false) }
+        .Where(user => active is null || user.Active == active));
 app.MapGet("/proxy/users", async (NexusClient client, CancellationToken cancellationToken) =>
     await client.Request("users").GetAsync<User[]>(cancellationToken));
-app.MapGet("/files/manual.pdf", () => Results.Text("Local file transfer example"));
+app.MapGet("/files/example.txt", () => Results.Text("Local file transfer example"));
 app.Run("http://127.0.0.1:5078");
 
-internal sealed record User(string Name);
+internal sealed record User(string Name, bool Active);

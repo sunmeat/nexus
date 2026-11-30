@@ -35,3 +35,9 @@ jobs:
         run: |
           ./scripts/check-readme.ps1
           ./scripts/check-package.ps1 artifacts
+      - if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-nuget-build
+          path: artifacts/Sunmeat.Nexus.1.0.0.*nupkg
+          if-no-files-found: error

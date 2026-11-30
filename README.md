@@ -18,17 +18,28 @@ The package targets .NET 8, 9, 10, and 11. The installation command applies afte
 dotnet add package Sunmeat.Nexus --version 1.0.0
 ```
 
+Start the local demonstration API in a separate terminal.
+
+```sh
+dotnet run --project examples/LocalApi
+```
+
 ```csharp
 using Sunmeat.Nexus;
 
-using var client = new NexusClient(new Uri("https://api.example.com/"));
-string users = await client.Request("users")
+var users = await Nexus.GetAsync<User[]>("http://127.0.0.1:5078/users");
+
+using var client = new NexusClient(new Uri("http://127.0.0.1:5078/"));
+var activeUsers = await client.Request("users")
     .Query("active", true)
     .Timeout(TimeSpan.FromSeconds(10))
     .Retry(2)
-    .ReadStringAsync();
+    .GetAsync<User[]>();
 
-await client.Request("files/manual.pdf").DownloadAsync("manual.pdf");
+Console.WriteLine($"{users.Length} users, {activeUsers.Length} active.");
+await client.Request("files/example.txt").DownloadAsync("example.txt", overwrite: true);
+
+internal sealed record User(string Name, bool Active);
 ```
 
 ## HTTP API
@@ -44,6 +55,7 @@ Reuse the client and create a separate builder for each concurrent operation.
   The caller controls cancellation and limits while reading the content.
 - `CopyToAsync` and `DownloadAsync` stream data and report bytes transferred.
   Downloads move the temporary file into place after transfer succeeds.
+- `StreamJsonLinesAsync<T>` reads NDJSON incrementally with a per-record size limit.
 - `Retry` allows up to five additional attempts for GET, HEAD, and OPTIONS
   without a request body.
 - `PaginateAsync` limits pages and tracks repeated URLs. The fetch callback

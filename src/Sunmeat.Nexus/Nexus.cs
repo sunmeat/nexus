@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
@@ -139,6 +140,9 @@ public sealed record NexusProblem(string? Type, string? Title, int? Status, stri
 /// <summary>A mutable request configuration. Use a separate builder for each concurrent operation.</summary>
 public sealed partial class NexusRequest
 {
+    private static readonly NexusJsonSerializer RequestJsonSerializer = new();
+    private static readonly JsonSerializerOptions ProblemJsonOptions = new(JsonSerializerDefaults.Web);
+
     private readonly NexusClient _client;
     private readonly List<KeyValuePair<string, string>> _query = [];
     private readonly Dictionary<string, string> _headers = new(StringComparer.OrdinalIgnoreCase);
@@ -225,7 +229,7 @@ public sealed partial class NexusRequest
         return this;
     }
 
-    public NexusRequest Json<T>(T value) => Content(() => new NexusJsonSerializer().Serialize(value));
+    public NexusRequest Json<T>(T value) => Content(() => RequestJsonSerializer.Serialize(value));
     public NexusRequest Body<T>(T value) => Content(() => _client.Serializer.Serialize(value));
     public NexusRequest Text(string text, string mediaType = "text/plain") =>
         Content(() => new StringContent(text, Encoding.UTF8, mediaType));
@@ -238,27 +242,36 @@ public sealed partial class NexusRequest
     public NexusRequest Upload(string path, string mediaType = "application/octet-stream") =>
         Content(() => OpenFileContent(path, mediaType));
 
-    public NexusRequest MultipartFile(string path, string fieldName, string mediaType = "application/octet-stream") =>
-        Content(() =>
+    public NexusRequest Multipart(Action<MultipartFormDataContent> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        return Content(() =>
         {
             var multipart = new MultipartFormDataContent();
             try
             {
-                var file = OpenFileContent(path, mediaType);
-                try
-                {
-                    multipart.Add(file, fieldName, Path.GetFileName(path));
-                }
-                catch
-                {
-                    file.Dispose();
-                    throw;
-                }
+                configure(multipart);
                 return multipart;
             }
             catch
             {
                 multipart.Dispose();
+                throw;
+            }
+        });
+    }
+
+    public NexusRequest MultipartFile(string path, string fieldName, string mediaType = "application/octet-stream") =>
+        Multipart(multipart =>
+        {
+            var file = OpenFileContent(path, mediaType);
+            try
+            {
+                multipart.Add(file, fieldName, Path.GetFileName(path));
+            }
+            catch
+            {
+                file.Dispose();
                 throw;
             }
         });
@@ -423,7 +436,7 @@ public sealed partial class NexusRequest
             try
             {
                 var bytes = await BufferAsync(response, cancellationToken).ConfigureAwait(false);
-                problem = JsonSerializer.Deserialize<NexusProblem>(bytes, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+                problem = JsonSerializer.Deserialize<NexusProblem>(bytes, ProblemJsonOptions);
             }
             catch (Exception exception) when (exception is JsonException or InvalidDataException)
             {
@@ -448,16 +461,25 @@ public sealed partial class NexusRequest
             throw new InvalidDataException("The response exceeds the configured size limit.");
 
         await using var input = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-        var buffer = new byte[64 * 1024];
-        long transferred = 0;
-        int count;
-        while ((count = await input.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false)) != 0)
+        const int chunkSize = 16 * 1024;
+        var buffer = ArrayPool<byte>.Shared.Rent(chunkSize);
+        try
         {
-            transferred += count;
-            if (transferred > limit)
-                throw new InvalidDataException("The response exceeds the configured size limit.");
-            await output.WriteAsync(buffer.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
-            progress?.Report(transferred);
+            long transferred = 0;
+            int count;
+            while ((count = await input.ReadAsync(buffer.AsMemory(0, chunkSize), cancellationToken)
+                .ConfigureAwait(false)) != 0)
+            {
+                transferred += count;
+                if (transferred > limit)
+                    throw new InvalidDataException("The response exceeds the configured size limit.");
+                await output.WriteAsync(buffer.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
+                progress?.Report(transferred);
+            }
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
         }
     }
 }

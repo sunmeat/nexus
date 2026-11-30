@@ -4,6 +4,10 @@ namespace Sunmeat.Nexus;
 
 public static partial class Nexus
 {
+    public static Task UploadAsync(string url, string path, string mediaType = "application/octet-stream",
+        CancellationToken cancellationToken = default) =>
+        Request(url).Method(HttpMethod.Post).Upload(path, mediaType).EnsureSuccessAsync(cancellationToken);
+
     public static Task DownloadAsync(string url, string path, bool overwrite = false,
         IProgress<long>? progress = null, CancellationToken cancellationToken = default) =>
         Request(url).DownloadAsync(path, overwrite, progress, cancellationToken);

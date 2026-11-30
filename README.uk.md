@@ -18,17 +18,28 @@
 dotnet add package Sunmeat.Nexus --version 1.0.0
 ```
 
+Запустіть локальний демонстраційний API в окремому терміналі.
+
+```sh
+dotnet run --project examples/LocalApi
+```
+
 ```csharp
 using Sunmeat.Nexus;
 
-using var client = new NexusClient(new Uri("https://api.example.com/"));
-string users = await client.Request("users")
+var users = await Nexus.GetAsync<User[]>("http://127.0.0.1:5078/users");
+
+using var client = new NexusClient(new Uri("http://127.0.0.1:5078/"));
+var activeUsers = await client.Request("users")
     .Query("active", true)
     .Timeout(TimeSpan.FromSeconds(10))
     .Retry(2)
-    .ReadStringAsync();
+    .GetAsync<User[]>();
 
-await client.Request("files/manual.pdf").DownloadAsync("manual.pdf");
+Console.WriteLine($"{users.Length} users, {activeUsers.Length} active.");
+await client.Request("files/example.txt").DownloadAsync("example.txt", overwrite: true);
+
+internal sealed record User(string Name, bool Active);
 ```
 
 ## HTTP API
@@ -45,6 +56,7 @@ await client.Request("files/manual.pdf").DownloadAsync("manual.pdf");
   охоплює отримання заголовків, а читання тіла контролює викликач.
 - `CopyToAsync` і `DownloadAsync` передають дані потоком і повідомляють
   кількість байтів. Завантаження замінює файл лише після повної передачі.
+- `StreamJsonLinesAsync<T>` читає NDJSON по одному запису та обмежує його розмір.
 - `Retry` обмежено п’ятьма повторами для GET, HEAD та OPTIONS без тіла.
 - `PaginateAsync` обмежує кількість сторінок та виявляє повторені URL.
   Функція завантаження сторінки відповідає за перевірку джерела наступного URL.
@@ -74,7 +86,7 @@ await client.Request("files/manual.pdf").DownloadAsync("manual.pdf");
 
 [Prism](https://github.com/sunmeat/prism) · [Pulse](https://github.com/sunmeat/pulse) · [Vault](https://github.com/sunmeat/vault) · [Guard](https://github.com/sunmeat/guard) · [Diff](https://github.com/sunmeat/diff) · [Morph](https://github.com/sunmeat/morph) · [Forge](https://github.com/sunmeat/forge) · [Lens](https://github.com/sunmeat/lens) · [Signal](https://github.com/sunmeat/signal)
 
-[Архітектура та огляд бібліотек](https://github.com/sunmeat/nexus/blob/main/docs/architecture.md)
+[Архітектура та огляд бібліотек](https://github.com/sunmeat/nexus/blob/main/docs/uk/architecture.md)
 
 ## ❤️ Підтримайте проєкт
 

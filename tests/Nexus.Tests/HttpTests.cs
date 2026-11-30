@@ -214,6 +214,78 @@ public sealed class HttpTests
         Assert.Equal(HttpStatusCode.NotModified, response.StatusCode);
     }
 
+    [Fact]
+    public async Task UploadsFileAsMultipartWithMetadata()
+    {
+        var file = Path.GetTempFileName();
+        try
+        {
+            await File.WriteAllTextAsync(file, "upload data");
+            using var http = new HttpClient(new NexusFakeHandler(async (request, cancellationToken) =>
+            {
+                Assert.Equal(HttpMethod.Post, request.Method);
+                Assert.Equal("Bearer test-token", request.Headers.Authorization!.ToString());
+                var multipart = Assert.IsType<MultipartFormDataContent>(request.Content);
+                var part = Assert.Single(multipart);
+                Assert.Equal("text/plain", part.Headers.ContentType!.MediaType);
+                Assert.Equal("upload data", await part.ReadAsStringAsync(cancellationToken));
+                return new(HttpStatusCode.OK);
+            }));
+            using var client = new NexusClient(http);
+            await client.Request("https://example.test/upload").Method(HttpMethod.Post)
+                .BearerToken("test-token").MultipartFile(file, "document", "text/plain").EnsureSuccessAsync();
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [Fact]
+    public async Task BasicAuthenticationAndApiKeyAreAppliedToRequest()
+    {
+        using var http = new HttpClient(new Fake(request =>
+        {
+            Assert.Equal("Basic", request.Headers.Authorization!.Scheme);
+            Assert.Equal("user:password",
+                Encoding.UTF8.GetString(Convert.FromBase64String(request.Headers.Authorization.Parameter!)));
+            Assert.Equal("test-key", Assert.Single(request.Headers.GetValues("X-Api-Key")));
+            return new(HttpStatusCode.OK);
+        }));
+        using var client = new NexusClient(http);
+        await client.Request("https://example.test").BasicAuth("user", "password")
+            .ApiKey("X-Api-Key", "test-key").EnsureSuccessAsync();
+    }
+
+    [Fact]
+    public async Task StreamsNdjsonWithCrLfEmptyLinesAndFinalUnterminatedRecord()
+    {
+        using var http = new HttpClient(new Fake(_ => new(HttpStatusCode.OK)
+        {
+            Content = new StringContent("1\r\n\r\n2\n3", Encoding.UTF8, "application/x-ndjson")
+        }));
+        using var client = new NexusClient(http);
+        var items = new List<int>();
+        await foreach (var item in client.Request("https://example.test").StreamJsonLinesAsync<int>())
+            items.Add(item);
+
+        Assert.Equal(new[] { 1, 2, 3 }, items);
+    }
+
+    [Fact]
+    public async Task RejectsNdjsonRecordAboveLimit()
+    {
+        using var http = new HttpClient(new Fake(_ => new(HttpStatusCode.OK)
+        {
+            Content = new StringContent("123456")
+        }));
+        using var client = new NexusClient(http);
+        await using var enumerator =
+            client.Request("https://example.test").StreamJsonLinesAsync<int>(maxLineBytes: 5).GetAsyncEnumerator();
+
+        await Assert.ThrowsAsync<InvalidDataException>(async () => await enumerator.MoveNextAsync());
+    }
+
     private sealed class Fake(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
