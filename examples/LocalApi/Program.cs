@@ -22,6 +22,12 @@ app.MapGet("/users", (bool? active) =>
 app.MapGet("/proxy/users", async (NexusClient client, CancellationToken cancellationToken) =>
     await client.Request("users").GetAsync<User[]>(cancellationToken));
 app.MapGet("/files/example.txt", () => Results.Text("Local file transfer example"));
+app.MapGet("/events", async (HttpContext context) =>
+{
+    context.Response.ContentType = "text/event-stream";
+    await context.Response.WriteAsync("id: 1\nevent: notice\ndata: Nexus is ready.\n\n", context.RequestAborted);
+});
+app.MapPost("/graphql-fixture", () => Results.Json(new { data = new { name = "Olena" } }));
 app.Run("http://127.0.0.1:5078");
 
 internal sealed record User(string Name, bool Active);

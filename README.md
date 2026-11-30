@@ -82,6 +82,10 @@ middleware. `NexusFakeHandler` supports network-free HTTP tests.
 
 [Local ASP.NET Core example](https://github.com/sunmeat/nexus/tree/main/examples/LocalApi)
 
+## Optional packages and tools
+
+[Module API, CLI, and compatibility](https://github.com/sunmeat/nexus/blob/main/docs/modules.md)
+
 ## Sunmeat ecosystem
 
 [Prism](https://github.com/sunmeat/prism) · [Pulse](https://github.com/sunmeat/pulse) · [Vault](https://github.com/sunmeat/vault) · [Guard](https://github.com/sunmeat/guard) · [Diff](https://github.com/sunmeat/diff) · [Morph](https://github.com/sunmeat/morph) · [Forge](https://github.com/sunmeat/forge) · [Lens](https://github.com/sunmeat/lens) · [Signal](https://github.com/sunmeat/signal)

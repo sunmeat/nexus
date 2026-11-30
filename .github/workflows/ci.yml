@@ -35,9 +35,33 @@ jobs:
         run: |
           ./scripts/check-readme.ps1
           ./scripts/check-package.ps1 artifacts
+      - name: Verify generated clients and ecosystem integrations
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          bash scripts/check-openapi.sh
+          dotnet run -c Release --no-build --project examples/GeneratedClient
+          dotnet run -c Release --no-build --project examples/Ecosystem
+      - name: Verify Native AOT and trimming
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          dotnet publish examples/NativeAot -c Release -r linux-x64 -p:PublishAot=true -p:CppCompilerAndLinker=gcc -o "$RUNNER_TEMP/nexus-native"
+          "$RUNNER_TEMP/nexus-native/NativeAot"
+          dotnet publish examples/NativeAot -c Release -r linux-x64 --self-contained -p:PublishTrimmed=true -o "$RUNNER_TEMP/nexus-trimmed"
+          "$RUNNER_TEMP/nexus-trimmed/NativeAot"
+      - name: Verify HTTP/2, HTTP/3, WebSocket and resumed downloads on loopback
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location https://packages.microsoft.com/debian/12/prod/pool/main/libm/libmsquic/libmsquic_2.6.4_amd64.deb -o "$RUNNER_TEMP/libmsquic.deb"
+          echo "c81352050683672eca2a7794c8129da73caca1556b1ce1ff2b7784dd24897227  $RUNNER_TEMP/libmsquic.deb" | sha256sum --check
+          dpkg-deb -x "$RUNNER_TEMP/libmsquic.deb" "$RUNNER_TEMP/msquic"
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/msquic/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
+          dotnet run -c Release --no-build --project examples/TransportVerification -- --require-quic
       - if: runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
           name: nexus-nuget-build
-          path: artifacts/Sunmeat.Nexus.1.0.0.*nupkg
+          path: artifacts/Sunmeat.Nexus*.1.0.0.*nupkg
           if-no-files-found: error

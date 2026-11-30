@@ -1,10 +1,13 @@
 using System.Buffers;
 using System.Globalization;
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 namespace Sunmeat.Nexus;
 
@@ -37,16 +40,30 @@ public interface INexusSerializer
     ValueTask<T?> DeserializeAsync<T>(ReadOnlyMemory<byte> body, CancellationToken cancellationToken);
 }
 
-public sealed class NexusJsonSerializer(JsonSerializerOptions? options = null) : INexusSerializer
+public sealed class NexusJsonSerializer : INexusSerializer
 {
-    private readonly JsonSerializerOptions _options = options is null ? new(JsonSerializerDefaults.Web) : new(options);
+    private readonly JsonSerializerOptions _options;
 
-    public HttpContent Serialize<T>(T value) => JsonContent.Create(value, options: _options);
+    [UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "The reflection resolver is reached only when the JSON reflection feature switch is enabled.")]
+    [UnconditionalSuppressMessage("AOT", "IL3050",
+        Justification = "The reflection resolver is reached only when the JSON reflection feature switch is enabled.")]
+    public NexusJsonSerializer(JsonSerializerOptions? options = null)
+    {
+        _options = options is null ? new(JsonSerializerDefaults.Web) : new(options);
+        _options.TypeInfoResolver ??= JsonSerializer.IsReflectionEnabledByDefault
+            ? new DefaultJsonTypeInfoResolver()
+            : JsonTypeInfoResolver.Combine();
+        _options.MakeReadOnly();
+    }
+
+    public HttpContent Serialize<T>(T value) =>
+        JsonContent.Create(value, _options.GetTypeInfo(typeof(T) == typeof(object) && value is not null ? value.GetType() : typeof(T)));
 
     public ValueTask<T?> DeserializeAsync<T>(ReadOnlyMemory<byte> body, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        return ValueTask.FromResult(JsonSerializer.Deserialize<T>(body.Span, _options));
+        return ValueTask.FromResult(JsonSerializer.Deserialize(body.Span, (JsonTypeInfo<T>)_options.GetTypeInfo(typeof(T))));
     }
 }
 
@@ -141,7 +158,6 @@ public sealed record NexusProblem(string? Type, string? Title, int? Status, stri
 public sealed partial class NexusRequest
 {
     private static readonly NexusJsonSerializer RequestJsonSerializer = new();
-    private static readonly JsonSerializerOptions ProblemJsonOptions = new(JsonSerializerDefaults.Web);
 
     private readonly NexusClient _client;
     private readonly List<KeyValuePair<string, string>> _query = [];
@@ -168,6 +184,9 @@ public sealed partial class NexusRequest
 
     public NexusRequest Route(string name, string value)
     {
+        if (value is "." or "..")
+            throw new ArgumentException("Dot segments are not valid route values.", nameof(value));
+
         _url = _url.Replace("{" + name + "}", Uri.EscapeDataString(value), StringComparison.Ordinal);
         return this;
     }
@@ -241,6 +260,12 @@ public sealed partial class NexusRequest
 
     public NexusRequest Upload(string path, string mediaType = "application/octet-stream") =>
         Content(() => OpenFileContent(path, mediaType));
+
+    public NexusRequest UploadWithProgress(string path, IProgress<long> progress, string mediaType = "application/octet-stream")
+    {
+        ArgumentNullException.ThrowIfNull(progress);
+        return Content(() => new ProgressFileContent(path, mediaType, progress));
+    }
 
     public NexusRequest Multipart(Action<MultipartFormDataContent> configure)
     {
@@ -436,7 +461,7 @@ public sealed partial class NexusRequest
             try
             {
                 var bytes = await BufferAsync(response, cancellationToken).ConfigureAwait(false);
-                problem = JsonSerializer.Deserialize<NexusProblem>(bytes, ProblemJsonOptions);
+                problem = JsonSerializer.Deserialize(bytes, NexusJsonContext.Default.NexusProblem);
             }
             catch (Exception exception) when (exception is JsonException or InvalidDataException)
             {
@@ -483,3 +508,7 @@ public sealed partial class NexusRequest
         }
     }
 }
+
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+[JsonSerializable(typeof(NexusProblem))]
+internal sealed partial class NexusJsonContext : JsonSerializerContext;

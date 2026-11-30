@@ -22,3 +22,22 @@ with zipfile.ZipFile(symbols_path) as symbols:
         assert f'lib/net{version}.0/Sunmeat.Nexus.pdb' in symbols.namelist()
     assert symbols.testzip() is None
 print(f'{symbols_path}: verified')
+
+for module in ('WebSockets', 'Sse', 'OAuth', 'GraphQL', 'OpenApi', 'Reports', 'Prism', 'Pulse', 'Generators', 'Cli'):
+    name = f'Sunmeat.Nexus.{module}'
+    module_path = path.parent / f'{name}.1.0.0.nupkg'
+    with zipfile.ZipFile(module_path) as package:
+        root = ET.fromstring(package.read(f'{name}.nuspec'))
+        metadata = root.find('{*}metadata')
+        assert metadata.findtext('{*}id') == name
+        assert metadata.findtext('{*}version') == '1.0.0'
+        assert metadata.findtext('{*}readme') == 'modules.md'
+        assert {'modules.md', 'nexus.png'} <= set(package.namelist())
+        if module == 'Generators':
+            assert f'analyzers/dotnet/cs/{name}.dll' in package.namelist()
+        elif module == 'Cli':
+            assert 'tools/net10.0/any/DotnetToolSettings.xml' in package.namelist()
+        else:
+            assert all(f'lib/net{version}.0/{name}.dll' in package.namelist() for version in (8, 9, 10, 11))
+        assert package.testzip() is None
+    print(f'{module_path}: verified')

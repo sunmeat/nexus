@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Version>1.0.0</Version>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>sunmeat-nexus</ToolCommandName>
+    <RollForward>Major</RollForward>
+    <Authors>Олександр Загоруйко</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Description>Command-line HTTP, streaming, and OpenAPI tools for Sunmeat.Nexus.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sunmeat.Nexus/Sunmeat.Nexus.csproj" />
+    <ProjectReference Include="../../src/Sunmeat.Nexus.GraphQL/Sunmeat.Nexus.GraphQL.csproj" />
+    <ProjectReference Include="../../src/Sunmeat.Nexus.OpenApi/Sunmeat.Nexus.OpenApi.csproj" />
+    <ProjectReference Include="../../src/Sunmeat.Nexus.Reports/Sunmeat.Nexus.Reports.csproj" />
+    <ProjectReference Include="../../src/Sunmeat.Nexus.Sse/Sunmeat.Nexus.Sse.csproj" />
+    <ProjectReference Include="../../src/Sunmeat.Nexus.WebSockets/Sunmeat.Nexus.WebSockets.csproj" />
+  </ItemGroup>
+</Project>

@@ -4,4 +4,18 @@
   <Project Path="examples/LocalApi/LocalApi.csproj" />
   <Project Path="examples/QuickStart/QuickStart.csproj" />
   <Project Path="benchmarks/Nexus.Benchmarks/Nexus.Benchmarks.csproj" />
+  <Project Path="src/Sunmeat.Nexus.WebSockets/Sunmeat.Nexus.WebSockets.csproj" />
+  <Project Path="src/Sunmeat.Nexus.Sse/Sunmeat.Nexus.Sse.csproj" />
+  <Project Path="src/Sunmeat.Nexus.OAuth/Sunmeat.Nexus.OAuth.csproj" />
+  <Project Path="src/Sunmeat.Nexus.GraphQL/Sunmeat.Nexus.GraphQL.csproj" />
+  <Project Path="src/Sunmeat.Nexus.OpenApi/Sunmeat.Nexus.OpenApi.csproj" />
+  <Project Path="src/Sunmeat.Nexus.Generators/Sunmeat.Nexus.Generators.csproj" />
+  <Project Path="src/Sunmeat.Nexus.Reports/Sunmeat.Nexus.Reports.csproj" />
+  <Project Path="tools/Sunmeat.Nexus.Cli/Sunmeat.Nexus.Cli.csproj" />
+  <Project Path="examples/NativeAot/NativeAot.csproj" />
+  <Project Path="examples/GeneratedClient/GeneratedClient.csproj" />
+  <Project Path="examples/TransportVerification/TransportVerification.csproj" />
+  <Project Path="src/Sunmeat.Nexus.Prism/Sunmeat.Nexus.Prism.csproj" />
+  <Project Path="src/Sunmeat.Nexus.Pulse/Sunmeat.Nexus.Pulse.csproj" />
+  <Project Path="examples/Ecosystem/Ecosystem.csproj" />
 </Solution>

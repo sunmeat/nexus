@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Sunmeat.Nexus;
 
@@ -50,6 +51,8 @@ public sealed class NexusDiagnosticsHandler : DelegatingHandler
 {
     private static readonly DiagnosticListener Listener = new("Sunmeat.Nexus");
 
+    [UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "This event payload has only public scalar properties preserved by the generic Write overload.")]
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
         CancellationToken cancellationToken)
     {

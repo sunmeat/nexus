@@ -82,6 +82,10 @@ internal sealed record User(string Name, bool Active);
 
 [Локальний приклад ASP.NET Core](https://github.com/sunmeat/nexus/tree/main/examples/LocalApi)
 
+## Додаткові пакети та інструменти
+
+[API модулів, CLI та сумісність](https://github.com/sunmeat/nexus/blob/main/docs/uk/modules.md)
+
 ## Екосистема Sunmeat
 
 [Prism](https://github.com/sunmeat/prism) · [Pulse](https://github.com/sunmeat/pulse) · [Vault](https://github.com/sunmeat/vault) · [Guard](https://github.com/sunmeat/guard) · [Diff](https://github.com/sunmeat/diff) · [Morph](https://github.com/sunmeat/morph) · [Forge](https://github.com/sunmeat/forge) · [Lens](https://github.com/sunmeat/lens) · [Signal](https://github.com/sunmeat/signal)
