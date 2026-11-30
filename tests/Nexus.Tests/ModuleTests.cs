@@ -119,6 +119,27 @@ public sealed class ModuleTests
     }
 
     [Fact]
+    public async Task OAuthDoesNotSubstituteServiceCredentialsForAnExpiredUserToken()
+    {
+        var calls = 0;
+        using var http = new HttpClient(new NexusFakeHandler((_, _) =>
+        {
+            calls++;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""{"access_token":"user","token_type":"Bearer","expires_in":0}""")
+            });
+        }));
+        using var client = new NexusClient(http);
+        var provider = new OAuthTokenProvider(client, new("https://identity.example.test/token"), "id", "secret");
+        await provider.ExchangeAuthorizationCodeAsync("code", new Uri("http://127.0.0.1/cb"),
+            OAuthTokenProvider.CreateCodeVerifier());
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => provider.GetTokenAsync());
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
     public async Task GraphQlPreservesPartialDataAndUsesVariables()
     {
         using var http = new HttpClient(new NexusFakeHandler(async (request, token) =>

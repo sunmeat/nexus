@@ -18,6 +18,7 @@ public sealed class OAuthTokenProvider : IOAuthTokenProvider
     private readonly string? _scope;
     private readonly SemaphoreSlim _gate = new(1);
     private string? _refreshToken;
+    private bool _authorizationCodeSession;
     private string? _token;
     private DateTimeOffset _expires;
 
@@ -51,6 +52,8 @@ public sealed class OAuthTokenProvider : IOAuthTokenProvider
             else
             {
                 fields["grant_type"] = "client_credentials";
+                if (_authorizationCodeSession)
+                    throw new InvalidOperationException("Authorize the user again to renew the expired token.");
                 if (_secret is null)
                     throw new InvalidOperationException("Exchange an authorization code before requesting a token.");
                 if (_scope is not null)
@@ -72,13 +75,15 @@ public sealed class OAuthTokenProvider : IOAuthTokenProvider
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            return await ExchangeAsync(new()
+            var token = await ExchangeAsync(new()
             {
                 ["grant_type"] = "authorization_code",
                 ["code"] = code,
                 ["redirect_uri"] = redirectUri.AbsoluteUri,
                 ["code_verifier"] = verifier
             }, cancellationToken, replaceRefreshToken: true).ConfigureAwait(false);
+            _authorizationCodeSession = true;
+            return token;
         }
         finally
         {
