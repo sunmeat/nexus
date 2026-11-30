@@ -84,6 +84,8 @@ internal sealed record User(string Name, bool Active);
 
 ## Додаткові пакети та інструменти
 
+Додаткові модулі надають облікові дані з Vault і circuit breaker на основі Polly. Приклад Signal ставить у чергу сповіщення про відкриття circuit breaker.
+
 [API модулів, CLI та сумісність](https://github.com/sunmeat/nexus/blob/main/docs/uk/modules.md)
 
 ## Екосистема Sunmeat

@@ -23,7 +23,7 @@ with zipfile.ZipFile(symbols_path) as symbols:
     assert symbols.testzip() is None
 print(f'{symbols_path}: verified')
 
-for module in ('WebSockets', 'Sse', 'OAuth', 'GraphQL', 'OpenApi', 'Reports', 'Prism', 'Pulse', 'Generators', 'Cli'):
+for module in ('WebSockets', 'Sse', 'OAuth', 'GraphQL', 'OpenApi', 'Reports', 'Prism', 'Pulse', 'Vault', 'Resilience', 'Generators', 'Cli'):
     name = f'Sunmeat.Nexus.{module}'
     module_path = path.parent / f'{name}.1.0.0.nupkg'
     with zipfile.ZipFile(module_path) as package:

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(NexusFrameworks)</TargetFrameworks>
+    <Version>1.0.0</Version>
+    <Authors>Олександр Загоруйко</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/sunmeat/nexus</RepositoryUrl>
+    <Description>Vault support for Sunmeat.Nexus.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Nexus.Tests" />
+    <ProjectReference Include="../Sunmeat.Nexus/Sunmeat.Nexus.csproj" />
+    <PackageReference Include="Sunmeat.Vault" Version="1.0.0" />
+  </ItemGroup>
+</Project>

@@ -84,6 +84,8 @@ middleware. `NexusFakeHandler` supports network-free HTTP tests.
 
 ## Optional packages and tools
 
+Optional modules include Vault-backed credentials and a Polly circuit breaker. The Signal example queues a redacted alert when a circuit opens.
+
 [Module API, CLI, and compatibility](https://github.com/sunmeat/nexus/blob/main/docs/modules.md)
 
 ## Sunmeat ecosystem

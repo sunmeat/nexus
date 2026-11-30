@@ -42,6 +42,18 @@ jobs:
           bash scripts/check-openapi.sh
           dotnet run -c Release --no-build --project examples/GeneratedClient
           dotnet run -c Release --no-build --project examples/Ecosystem
+      - name: Check out Signal integration dependency
+        if: runner.os == 'Linux'
+        uses: actions/checkout@v5
+        with:
+          repository: sunmeat/signal
+          ref: a4b8b04aa0318514624240c19f5061177d198703
+          path: integration-source/signal
+          persist-credentials: false
+      - name: Verify Signal outage notification
+        if: runner.os == 'Linux'
+        shell: bash
+        run: dotnet run -c Release --project examples/SignalIntegration -p:SignalProject="$GITHUB_WORKSPACE/integration-source/signal/src/Sunmeat.Signal/Sunmeat.Signal.csproj"
       - name: Verify Native AOT and trimming
         if: runner.os == 'Linux'
         shell: bash

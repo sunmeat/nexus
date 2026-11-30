@@ -9,3 +9,5 @@
 - Added optional WebSocket, SSE, OAuth 2.0, GraphQL, OpenAPI, Roslyn, HTML reporting, Prism, and Pulse modules.
 - Added the CLI and local Playground, resumable file downloads, and upload progress.
 - Added Native AOT, trimming, TLS loopback, QUIC, and generated-client verification.
+- Added origin-bound Vault credentials and a verified Signal outage-alert example.
+- Added an optional Polly circuit breaker and in-flight deduplication for anonymous HTTPS GET requests.

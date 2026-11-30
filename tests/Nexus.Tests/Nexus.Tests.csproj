@@ -10,6 +10,8 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
     <PackageReference Include="coverlet.collector" Version="6.0.4" PrivateAssets="all" />
     <ProjectReference Include="../../src/Sunmeat.Nexus/Sunmeat.Nexus.csproj" />
+    <ProjectReference Include="../../src/Sunmeat.Nexus.Resilience/Sunmeat.Nexus.Resilience.csproj" />
+    <ProjectReference Include="../../src/Sunmeat.Nexus.Vault/Sunmeat.Nexus.Vault.csproj" />
     <ProjectReference Include="../../src/Sunmeat.Nexus.Prism/Sunmeat.Nexus.Prism.csproj" />
     <ProjectReference Include="../../src/Sunmeat.Nexus.Reports/Sunmeat.Nexus.Reports.csproj" />
     <ProjectReference Include="../../src/Sunmeat.Nexus.OpenApi/Sunmeat.Nexus.OpenApi.csproj" />

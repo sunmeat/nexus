@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sunmeat.Nexus.Resilience/Sunmeat.Nexus.Resilience.csproj" />
+    <ProjectReference Include="$(SignalProject)" Condition="'$(SignalProject)' != ''" />
+    <PackageReference Include="Sunmeat.Signal" Version="1.0.0" Condition="'$(SignalProject)' == ''" />
+  </ItemGroup>
+</Project>

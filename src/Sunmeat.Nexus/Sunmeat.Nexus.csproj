@@ -21,6 +21,7 @@
     <PackageIcon>nexus.png</PackageIcon>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Nexus.Tests" />
     <None Include="../../README.md;../../README.uk.md;../../docs/nexus.png" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>

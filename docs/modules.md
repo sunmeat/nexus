@@ -41,7 +41,39 @@ and exit codes 0 for success, 1 for an operation failure, 2 for invalid argument
 The Prism serializer supports JSON, XML, YAML, TOML, CBOR and Prism Binary. Set the media type and use
 a matching server format. The Pulse handler emits status and duration without forwarding network
 metadata or bodies. A runnable example also uses Guard for validation, Forge for fixtures, Morph
-for DTO mapping, Diff for comparison, and Lens for API model inspection. Direct Vault and Signal
-integrations require usable upstream APIs and packages.
+for DTO mapping, Diff for comparison, and Lens for API model inspection.
 
+### Vault credentials
+
+Install `Sunmeat.Nexus.Vault` to use an unlocked `IVaultSecretProvider`. Pass a
+bare HTTPS origin and a Vault secret name to `NexusVaultCredentials.CreateBearerClient`
+or `CreateApiKeyClient`. The API-key variant accepts a custom `X-` header.
+Nexus reads the current secret before each send and rejects a different origin
+or an explicit Host override. The factory disables automatic redirects.
+Vault 1.0.0 decrypts its store on open, so keep the caller-owned store open for
+the client lifetime. For an OAuth client secret, use `GetRequiredSecretAsync`
+when constructing a provider and rebuild that provider when its secret changes.
+
+### Circuit breaker and Signal alerts
+
+The optional `Sunmeat.Nexus.Resilience` package uses Polly to scope a circuit
+breaker to a single HTTPS origin. It counts transport errors, 429, 502, 503,
+and 504. It honors Retry-After on the triggering response up to five minutes
+and limits concurrent in-flight requests through the response headers.
+Disable automatic redirects on the inner transport to keep its requests within the same scope.
+`NexusCircuitBreakerOptions.OnOpened` receives only the trigger status and
+cooldown. Keep observers fast and enqueue alerts for a separate worker.
+The Signal example queues one local alert on opening and suppresses repeated
+alerts for five minutes. CI runs it using a pinned checkout of Signal.
+
+### Concurrent anonymous GETs
+
+`NexusPublicRequests.GetBytesAsync` shares in-flight requests within an
+instance. It uses an owned client without caller-supplied credentials,
+cookies, or query parameters. Each caller can cancel its own wait and gets
+its own copy of the bytes. The underlying request has the standard Nexus
+timeout and completes independently of any individual caller. Results are
+discarded after completion. Use this API only for public resources.
+
+[Signal example](https://github.com/sunmeat/nexus/tree/main/examples/SignalIntegration) ·
 [Runnable ecosystem example](https://github.com/sunmeat/nexus/tree/main/examples/Ecosystem)
