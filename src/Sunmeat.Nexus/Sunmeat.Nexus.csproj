@@ -22,7 +22,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sunmeat.Nexus.Generators/Sunmeat.Nexus.Generators.csproj"
-                      ReferenceOutputAssembly="false" PrivateAssets="all" />
+                      ReferenceOutputAssembly="false" PrivateAssets="all"
+                      GlobalPropertiesToRemove="PublishAot;PublishTrimmed;PublishSelfContained;SelfContained;RuntimeIdentifier;RuntimeIdentifiers" />
     <PackageReference Include="Polly.Core" Version="8.9.1" />
     <PackageReference Include="Sunmeat.Prism" Version="1.0.0" />
     <PackageReference Include="Sunmeat.Pulse" Version="1.0.0" />
