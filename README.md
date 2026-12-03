@@ -82,11 +82,25 @@ middleware. `NexusFakeHandler` supports network-free HTTP tests.
 
 [Local ASP.NET Core example](https://github.com/sunmeat/nexus/tree/main/examples/LocalApi)
 
-## Optional packages and tools
+## What's included
 
-Optional modules include Vault-backed credentials and a Polly circuit breaker. The Signal example queues a redacted alert when a circuit opens.
+The single `Sunmeat.Nexus` package includes the HTTP API, WebSockets, SSE, OAuth 2.0,
+GraphQL, client generation from JSON OpenAPI, the C# generator for `[NexusGet]`,
+HTML reports, Prism, Pulse and Vault adapters, and a Polly circuit breaker.
+NuGet restores the adapters' dependencies automatically. Run the CLI from the repository.
 
 [Module API, CLI, and compatibility](https://github.com/sunmeat/nexus/blob/main/docs/modules.md)
+
+## Build the package
+
+Install a .NET 11 SDK that supports `net11.0` and run from the repository root:
+
+```sh
+dotnet pack src/Sunmeat.Nexus/Sunmeat.Nexus.csproj -c Release -o artifacts
+```
+
+The library package is `artifacts/Sunmeat.Nexus.1.0.0.nupkg`.
+The build also produces `Sunmeat.Nexus.1.0.0.snupkg` with debugging symbols.
 
 ## Sunmeat ecosystem
 

@@ -2,7 +2,7 @@
 
 [Українська](https://github.com/sunmeat/nexus/blob/main/docs/uk/modules.md)
 
-Each optional NuGet package targets version 1.0.0. The core remains dependency-free.
+These features ship in the single `Sunmeat.Nexus` package. Run the CLI from its repository project.
 
 | Package or feature | API and behavior |
 | --- | --- |
@@ -10,8 +10,8 @@ Each optional NuGet package targets version 1.0.0. The core remains dependency-f
 | SSE | `NexusSse.ConnectAsync` and `ReadJsonAsync` support UTF-8, multiline events, event IDs, server retry hints, idle timeout and bounded retries. Set `MaxReconnectAttempts` to enable reconnection. Replay depends on the server. |
 | OAuth | `OAuthTokenProvider` handles client credentials, authorization-code exchange with PKCE S256, refresh-token rotation, and synchronized token caching. `OAuthBearerHandler` limits tokens to a configured HTTPS origin. Use a vetted identity client or platform flow for authorization UI, callback handling and state validation. Keep automatic redirects disabled in an injected transport. |
 | GraphQL | `NexusGraphQl.ExecuteAsync<T>` supports queries, mutations, variables, operation names, partial data and GraphQL errors in successful HTTP responses. `ExecutePersistedAsync<T>` sends a server-registered SHA-256 hash. HTTP failures throw, and subscriptions need a separate GraphQL WebSocket protocol. |
-| OpenAPI | `OpenApiClientGenerator` and `sunmeat-nexus generate` handle JSON OpenAPI 3.0 and 3.1 with named operations, string path/query/header parameters, JSON request bodies, local object schema references, and typed JSON 200 responses. Raw methods expose the status and body for other responses. YAML, composition, enum generation, multipart generation and remote references are outside the supported subset. |
-| Source Generator | `Sunmeat.Nexus.Generators` emits clients for top-level non-generic interfaces with `[NexusGet]` methods returning `Task<T>` and taking a `CancellationToken`. |
+| OpenAPI | `OpenApiClientGenerator` and the CLI’s `generate` command handle JSON OpenAPI 3.0 and 3.1 with named operations, string path/query/header parameters, JSON request bodies, local object schema references, and typed JSON 200 responses. Raw methods expose the status and body for other responses. YAML, composition, enum generation, multipart generation and remote references are outside the supported subset. |
+| Source Generator | The bundled C# generator emits clients for top-level non-generic interfaces with `[NexusGet]` methods returning `Task<T>` and taking a `CancellationToken`. |
 | File transfer | `Nexus.DownloadResumableAsync` retains a partial file and ETag metadata. Resuming requires a matching strong ETag, valid `Content-Range` and identity encoding. Opt into `RestartOnChange` to accept a full 200 response. Use an application-owned destination directory. `UploadWithProgress` reports streamed file payload bytes. |
 | Reports | `NexusHtmlReport.Render` generates a localized, self-contained HTML report with expandable details and encoded operation names. Include only public operation labels, status and timing. |
 
@@ -45,7 +45,7 @@ for DTO mapping, Diff for comparison, and Lens for API model inspection.
 
 ### Vault credentials
 
-Install `Sunmeat.Nexus.Vault` to use an unlocked `IVaultSecretProvider`. Pass a
+The bundled Vault adapter uses an unlocked `IVaultSecretProvider`. Pass a
 bare HTTPS origin and a Vault secret name to `NexusVaultCredentials.CreateBearerClient`
 or `CreateApiKeyClient`. The API-key variant accepts a custom `X-` header.
 Nexus reads the current secret before each send and rejects a different origin
@@ -56,7 +56,7 @@ when constructing a provider and rebuild that provider when its secret changes.
 
 ### Circuit breaker and Signal alerts
 
-The optional `Sunmeat.Nexus.Resilience` package uses Polly to scope a circuit
+The bundled resilience module uses Polly to scope a circuit
 breaker to a single HTTPS origin. It counts transport errors, 429, 502, 503,
 and 504. It honors Retry-After on the triggering response up to five minutes
 and limits concurrent in-flight requests through the response headers.

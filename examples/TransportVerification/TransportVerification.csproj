@@ -4,6 +4,5 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/Sunmeat.Nexus.WebSockets/Sunmeat.Nexus.WebSockets.csproj" />
   </ItemGroup>
 </Project>

@@ -7,7 +7,7 @@
     <Copyright>Copyright © 2026 Oleksandr Zahoruiko (sunmeat.dev)</Copyright>
     <PackageReleaseNotes>Initial Sunmeat.Nexus package.</PackageReleaseNotes>
     <Company>sunmeat.dev</Company>
-    <Description>Connect anything. Simplify everything. Fluent HTTP, REST requests, file transfers, and streaming for .NET.</Description>
+    <Description>Fluent HTTP and REST clients, file transfers, WebSockets, SSE, OAuth, GraphQL, OpenAPI and compile-time clients for .NET.</Description>
     <PackageTags>http;httpclient;rest;networking;fluent;file-transfer;streaming;dotnet</PackageTags>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <IncludeSymbols>true</IncludeSymbols>
@@ -21,6 +21,14 @@
     <PackageIcon>nexus.png</PackageIcon>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../Sunmeat.Nexus.Generators/Sunmeat.Nexus.Generators.csproj"
+                      ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <PackageReference Include="Polly.Core" Version="8.9.1" />
+    <PackageReference Include="Sunmeat.Prism" Version="1.0.0" />
+    <PackageReference Include="Sunmeat.Pulse" Version="1.0.0" />
+    <PackageReference Include="Sunmeat.Vault" Version="1.0.0" />
+    <None Include="../Sunmeat.Nexus.Generators/bin/$(Configuration)/netstandard2.0/Sunmeat.Nexus.Generators.dll"
+          Pack="true" PackagePath="analyzers/dotnet/cs" />
     <InternalsVisibleTo Include="Nexus.Tests" />
     <None Include="../../README.md;../../README.uk.md;../../docs/nexus.png" Pack="true" PackagePath="/" />
   </ItemGroup>

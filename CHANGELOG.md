@@ -6,7 +6,7 @@
 - Added file transfers, NDJSON streaming, bounded pagination and parallel execution, and optional safe-method retries.
 - Added request authentication, conditional headers, a public response cache, rate limiting, redacted diagnostics, and a fake transport.
 - Added English and Ukrainian documentation, a local ASP.NET Core demonstration, and CI for .NET 8 through .NET 11.
-- Added optional WebSocket, SSE, OAuth 2.0, GraphQL, OpenAPI, Roslyn, HTML reporting, Prism, and Pulse modules.
+- Bundled WebSockets, SSE, OAuth 2.0, GraphQL, OpenAPI, the Roslyn generator, HTML reporting, and the Prism, Pulse, Vault, and Polly integrations in the single Sunmeat.Nexus package.
 - Added the CLI and local Playground, resumable file downloads, and upload progress.
 - Added Native AOT, trimming, TLS loopback, QUIC, and generated-client verification.
 - Added origin-bound Vault credentials and a verified Signal outage-alert example.

@@ -5,7 +5,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/Sunmeat.Nexus.Resilience/Sunmeat.Nexus.Resilience.csproj" />
+    <ProjectReference Include="../../src/Sunmeat.Nexus/Sunmeat.Nexus.csproj" />
     <ProjectReference Include="$(SignalProject)" Condition="'$(SignalProject)' != ''" />
     <PackageReference Include="Sunmeat.Signal" Version="1.0.0" Condition="'$(SignalProject)' == ''" />
   </ItemGroup>

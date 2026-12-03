@@ -35,6 +35,9 @@ jobs:
         run: |
           ./scripts/check-readme.ps1
           ./scripts/check-package.ps1 artifacts
+      - name: Install and exercise the packed library in a clean project
+        if: runner.os == 'Linux'
+        run: python scripts/check-package-consumer.py artifacts
       - name: Verify generated clients and ecosystem integrations
         if: runner.os == 'Linux'
         shell: bash
@@ -75,5 +78,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nexus-nuget-build
-          path: artifacts/Sunmeat.Nexus*.1.0.0.*nupkg
+          path: |
+            artifacts/Sunmeat.Nexus.1.0.0.nupkg
+            artifacts/Sunmeat.Nexus.1.0.0.snupkg
           if-no-files-found: error

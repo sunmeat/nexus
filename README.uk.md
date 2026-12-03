@@ -82,11 +82,25 @@ internal sealed record User(string Name, bool Active);
 
 [Локальний приклад ASP.NET Core](https://github.com/sunmeat/nexus/tree/main/examples/LocalApi)
 
-## Додаткові пакети та інструменти
+## Що входить до пакета
 
-Додаткові модулі надають облікові дані з Vault і circuit breaker на основі Polly. Приклад Signal ставить у чергу сповіщення про відкриття circuit breaker.
+Один пакет `Sunmeat.Nexus` містить HTTP API, WebSockets, SSE, OAuth 2.0, GraphQL,
+генерацію клієнтів із JSON OpenAPI, генератор C# для `[NexusGet]`, HTML-звіти,
+адаптери Prism, Pulse і Vault та circuit breaker на Polly. NuGet автоматично
+встановлює залежності цих адаптерів. CLI запускається з репозиторію.
 
 [API модулів, CLI та сумісність](https://github.com/sunmeat/nexus/blob/main/docs/uk/modules.md)
+
+## Збірка пакета
+
+Встановіть SDK .NET 11, який підтримує `net11.0`, і виконайте в корені репозиторію:
+
+```sh
+dotnet pack src/Sunmeat.Nexus/Sunmeat.Nexus.csproj -c Release -o artifacts
+```
+
+Файл бібліотеки — `artifacts/Sunmeat.Nexus.1.0.0.nupkg`. Поруч створюється
+`Sunmeat.Nexus.1.0.0.snupkg` із символами для налагодження.
 
 ## Екосистема Sunmeat
 

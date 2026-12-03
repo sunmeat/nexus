@@ -5,8 +5,6 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/Sunmeat.Nexus.Prism/Sunmeat.Nexus.Prism.csproj" />
-    <ProjectReference Include="../../src/Sunmeat.Nexus.Pulse/Sunmeat.Nexus.Pulse.csproj" />
     <PackageReference Include="Sunmeat.Guard" Version="1.0.0" />
     <PackageReference Include="Sunmeat.Diff" Version="1.0.0" />
     <PackageReference Include="Sunmeat.Morph" Version="1.0.0" />

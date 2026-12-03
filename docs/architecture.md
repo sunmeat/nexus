@@ -7,7 +7,7 @@ individual operations. Typed methods process bounded bodies and own the
 response lifetime. Streaming methods copy to a caller-owned stream or to a
 temporary file in the destination directory.
 
-Nexus does not add an HTTP stack or a runtime dependency to the core package.
+Nexus uses the platform HTTP stack. The package also includes adapters with dependencies on Prism, Pulse, Vault, and Polly.
 The exposed transport configuration and compatibility follow the selected
 HttpClient. The built-in retry policy is opt-in and limited to selected status
 codes on bodyless safe methods. A retry shares the original operation deadline.
