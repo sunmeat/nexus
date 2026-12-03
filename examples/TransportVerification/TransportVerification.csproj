@@ -4,5 +4,6 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/Sunmeat.Nexus/Sunmeat.Nexus.csproj" />
   </ItemGroup>
 </Project>
