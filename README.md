@@ -1,4 +1,4 @@
-![Sunmeat.Nexus logo](https://raw.githubusercontent.com/sunmeat/nexus/main/docs/nexus.png)
+![Sunmeat.Nexus logo](https://raw.githubusercontent.com/sunmeat/nexus/main/docs/nexus.png?v=678bc59)
 
 # Sunmeat.Nexus
 

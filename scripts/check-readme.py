@@ -10,7 +10,7 @@ for path in map(pathlib.Path, ('README.md', 'README.uk.md')):
     assert links and all(link.startswith('https://') for link in links), path
     for link in ('https://sunmeat.dev/support', 'https://www.patreon.com/sunmeat',
                  'https://send.monobank.ua/2YRyvEGWAn',
-                 'https://raw.githubusercontent.com/sunmeat/nexus/main/docs/nexus.png'):
+                 'https://raw.githubusercontent.com/sunmeat/nexus/main/docs/nexus.png?v=678bc59'):
         assert link in links, (path, link)
     assert prose.startswith('!['), path
     print(f'{path}: verified')
