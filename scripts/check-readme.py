@@ -16,5 +16,5 @@ for path in map(pathlib.Path, ('README.md', 'README.uk.md')):
     print(f'{path}: verified')
 assert examples[0] == examples[1] == [pathlib.Path("examples/QuickStart/Program.cs").read_text(encoding="utf-8")]
 funding = pathlib.Path('.github/FUNDING.yml').read_text()
-assert funding.splitlines() == ['patreon: sunmeat', 'custom: https://send.monobank.ua/2YRyvEGWAn']
+assert funding.splitlines() == ['custom:', '  - https://sunmeat.dev/support']
 print('FUNDING.yml: verified')
